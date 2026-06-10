@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: pokedata_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pokedata
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pokedata_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  pokedata_postgres_data:
