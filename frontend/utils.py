@@ -1,5 +1,6 @@
 import os
 import html
+from textwrap import dedent
 import requests
 import streamlit as st
 
@@ -336,6 +337,9 @@ def inject_css():
                 margin-top: .1rem;
                 position: relative;
                 z-index: 1;
+                width: 100%;
+                text-align: center;
+                display: block;
             }
 
             .pokemon-name {
@@ -734,7 +738,10 @@ def detail_panel(row: dict):
     if image_url != "-":
         image_html = f'<img class="detail-card-image" src="{html.escape(str(image_url))}" alt="{html.escape(str(name))}">'
 
-    detail_html = f'''<div class="detail-panel">
+    # WICHTIG: Der HTML-Block darf in Streamlit-Markdown nicht eingerückt sein.
+    # Eingerückte Zeilen werden sonst als Codeblock angezeigt.
+    detail_html = dedent(f"""
+    <div class="detail-panel">
         {image_html}
         <div class="detail-number">#{pokemon_id:03d}</div>
         <div class="detail-name">{html.escape(str(name))}</div>
@@ -762,6 +769,8 @@ def detail_panel(row: dict):
             <div class="evo-card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/394.png"><br><small>Prinplup</small></div>
             <div class="evo-card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/395.png"><br><small>Empoleon</small></div>
         </div>
-    </div>'''
+    </div>
+    """).strip()
+    detail_html = "\n".join(line.strip() for line in detail_html.splitlines() if line.strip())
 
     st.markdown(detail_html, unsafe_allow_html=True)
