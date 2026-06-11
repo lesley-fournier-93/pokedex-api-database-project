@@ -279,19 +279,33 @@ def inject_css():
             }
 
             .pokemon-card {
-                background: rgba(255,255,255,.97);
+                background: rgba(255,255,255,.98);
                 border: 1px solid #edf2f7;
-                border-radius: 24px;
-                min-height: 175px;
-                padding: 1.25rem .9rem 1.1rem;
+                border-radius: 26px;
+                min-height: 245px;
+                padding: 1.15rem 1rem 1.25rem;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                justify-content: flex-end;
+                justify-content: flex-start;
                 box-shadow: 0 18px 42px rgba(15,23,42,.075);
                 position: relative;
                 margin-bottom: 1.65rem;
                 transition: all .18s ease;
+                overflow: hidden;
+            }
+
+            .pokemon-card:before {
+                content: "";
+                width: 155px;
+                height: 155px;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(226,232,240,.42), transparent 68%);
+                position: absolute;
+                top: -54px;
+                left: 50%;
+                transform: translateX(-50%);
+                pointer-events: none;
             }
 
             .pokemon-card:hover {
@@ -302,22 +316,26 @@ def inject_css():
             .pokemon-card.selected {
                 border: 2px solid #ff4b55;
                 box-shadow: 0 24px 55px rgba(255,75,85,.18);
+                background: linear-gradient(180deg, #ffffff 0%, #fffafa 100%);
             }
 
             .pokemon-card img {
-                position: absolute;
-                top: -38px;
-                height: 88px;
-                width: 108px;
+                height: 100px;
+                width: 128px;
                 object-fit: contain;
                 filter: drop-shadow(0 16px 18px rgba(15,23,42,.14));
+                position: relative;
+                z-index: 1;
+                margin-bottom: .65rem;
             }
 
             .pokemon-number {
                 color: #94a3b8;
                 font-size: .78rem;
                 font-weight: 950;
-                margin-top: 2.35rem;
+                margin-top: .1rem;
+                position: relative;
+                z-index: 1;
             }
 
             .pokemon-name {
@@ -326,6 +344,20 @@ def inject_css():
                 font-weight: 950;
                 margin: .25rem 0 .65rem;
                 letter-spacing: -.025em;
+                text-align: center;
+                position: relative;
+                z-index: 1;
+            }
+
+            .pokemon-types {
+                min-height: 28px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: .16rem;
+                position: relative;
+                z-index: 1;
             }
 
             .type-badge {
@@ -344,21 +376,84 @@ def inject_css():
             .detail-panel {
                 background: rgba(255,255,255,.98);
                 border: 1px solid #edf2f7;
-                border-radius: 28px;
-                padding: 1.65rem 1.35rem;
+                border-radius: 30px;
+                padding: 1.45rem 1.45rem 1.6rem;
                 box-shadow: 0 24px 65px rgba(15,23,42,.10);
                 position: sticky;
                 top: 1rem;
                 text-align: center;
+                overflow: hidden;
+            }
+
+            .detail-panel:before {
+                content: "";
+                width: 260px;
+                height: 260px;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(226,232,240,.55), transparent 70%);
+                position: absolute;
+                right: -95px;
+                top: 5px;
+                pointer-events: none;
+            }
+
+            .detail-panel > * {
+                position: relative;
+                z-index: 1;
             }
 
             .detail-card-image {
-                width: 245px;
-                height: 245px;
+                width: 225px;
+                height: 225px;
                 object-fit: contain;
-                margin: -2.1rem auto .25rem;
+                margin: 0 auto .3rem;
                 filter: drop-shadow(0 24px 28px rgba(15,23,42,.15));
                 display: block;
+            }
+
+            .ability-grid,
+            .detail-info-grid,
+            .evolution-grid {
+                display: grid;
+                gap: .65rem;
+            }
+
+            .ability-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .detail-info-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                margin-top: .35rem;
+            }
+
+            .stat-row {
+                margin: .65rem 0;
+                text-align: left;
+            }
+
+            .stat-label {
+                color: #64748b;
+                font-size: .82rem;
+                font-weight: 800;
+                margin-bottom: .35rem;
+            }
+
+            .stat-track {
+                height: 8px;
+                border-radius: 999px;
+                background: #edf2f7;
+                overflow: hidden;
+            }
+
+            .stat-fill {
+                height: 100%;
+                border-radius: 999px;
+                background: #1e88e5;
+            }
+
+            .evolution-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }
 
             .detail-number {
@@ -570,29 +665,15 @@ def pokemon_card(row: dict, selected: bool = False):
     sprite = row.get("sprite_url") or row.get("artwork_url") or ""
     selected_class = "selected" if selected else ""
 
-    st.markdown(
-        f"""
-        <a class="pokemon-link" href="?selected_id={int(pokemon_id)}" target="_self">
-            <div class="pokemon-card {selected_class}">
-                <img src="{html.escape(sprite)}" alt="{html.escape(name)}">
-                <div class="pokemon-number">N°{int(pokemon_id):03d}</div>
-                <div class="pokemon-name">{html.escape(name)}</div>
-                <div>
-                    {type_badge(row.get("primary_type"))}
-                    {type_badge(row.get("secondary_type"))}
-                </div>
-            </div>
-        </a>
-        """,
-        unsafe_allow_html=True,
-    )
-
+    html_card = f'''<a class="pokemon-link" href="?selected_id={int(pokemon_id)}" target="_self"><div class="pokemon-card {selected_class}"><img src="{html.escape(str(sprite))}" alt="{html.escape(str(name))}"><div class="pokemon-number">N°{int(pokemon_id):03d}</div><div class="pokemon-name">{html.escape(str(name))}</div><div class="pokemon-types">{type_badge(row.get("primary_type"))}{type_badge(row.get("secondary_type"))}</div></div></a>'''
+    st.markdown(html_card, unsafe_allow_html=True)
 
 def detail_panel(row: dict):
     if not row:
-        with st.container(border=True):
-            st.subheader("No Pokémon selected")
-            st.write("Import data first, then select a Pokémon.")
+        st.markdown(
+            '<div class="detail-panel"><div class="detail-section-title">No Pokémon selected</div><div class="description-text">Import data first, then select a Pokémon.</div></div>',
+            unsafe_allow_html=True,
+        )
         return
 
     name = safe_value(row.get("name"), "Unknown")
@@ -622,6 +703,11 @@ def detail_panel(row: dict):
     if not abilities:
         abilities = ["Unknown"]
 
+    ability_html = "".join(
+        f'<div class="ability-chip">{html.escape(str(ability))}</div>'
+        for ability in abilities[:2]
+    )
+
     stats = [
         ("HP", row.get("hp", 0)),
         ("ATK", row.get("attack", 0)),
@@ -632,88 +718,50 @@ def detail_panel(row: dict):
         ("TOT", row.get("total_stats", 0)),
     ]
 
-    st.markdown('<div class="detail-panel">', unsafe_allow_html=True)
-
-    if image_url != "-":
-        st.markdown(
-            f'<img class="detail-card-image" src="{html.escape(str(image_url))}" alt="{html.escape(str(name))}">',
-            unsafe_allow_html=True,
-        )
-
-    st.markdown(
-        f"""
-        <div class="detail-number">#{pokemon_id:03d}</div>
-        <div class="detail-name">{html.escape(str(name))}</div>
-        <div class="detail-genus">{html.escape(str(genus))}</div>
-        <div>
-            {type_badge(row.get("primary_type"))}
-            {type_badge(row.get("secondary_type"))}
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    st.markdown('<div class="detail-section-title">Pokédex Entry</div>', unsafe_allow_html=True)
-    st.markdown(
-        f'<div class="description-text">{html.escape(str(description))}</div>',
-        unsafe_allow_html=True,
-    )
-
-    st.markdown('<div class="detail-section-title">Abilities</div>', unsafe_allow_html=True)
-    ability_cols = st.columns(2)
-
-    for index, ability in enumerate(abilities[:2]):
-        with ability_cols[index % 2]:
-            st.markdown(
-                f'<div class="ability-chip">{html.escape(str(ability))}</div>',
-                unsafe_allow_html=True,
-            )
-
-    info_col_1, info_col_2, info_col_3 = st.columns(3)
-
-    with info_col_1:
-        st.markdown('<div class="detail-small-label">Height</div>', unsafe_allow_html=True)
-        st.markdown(f'<div class="detail-small-value">{height} m</div>', unsafe_allow_html=True)
-
-    with info_col_2:
-        st.markdown('<div class="detail-small-label">Weight</div>', unsafe_allow_html=True)
-        st.markdown(f'<div class="detail-small-value">{weight} kg</div>', unsafe_allow_html=True)
-
-    with info_col_3:
-        st.markdown('<div class="detail-small-label">Base Exp</div>', unsafe_allow_html=True)
-        st.markdown(f'<div class="detail-small-value">{base_experience}</div>', unsafe_allow_html=True)
-
-    st.markdown('<div class="detail-section-title">Stats</div>', unsafe_allow_html=True)
-
+    stats_html = ""
     for label, value in stats:
         try:
             numeric_value = int(value or 0)
-        except ValueError:
+        except (TypeError, ValueError):
             numeric_value = 0
-
-        progress_value = min(numeric_value / 160, 1.0)
-        st.caption(f"{label}: {numeric_value}")
-        st.progress(progress_value)
-
-    st.markdown('<div class="detail-section-title">Evolution</div>', unsafe_allow_html=True)
-    evo_1, evo_2, evo_3 = st.columns(3)
-
-    with evo_1:
-        st.markdown(
-            '<div class="evo-card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/393.png"><br><small>Piplup</small></div>',
-            unsafe_allow_html=True,
+        width = min(max(numeric_value / 160 * 100, 0), 100)
+        stats_html += (
+            f'<div class="stat-row"><div class="stat-label">{label}: {numeric_value}</div>'
+            f'<div class="stat-track"><div class="stat-fill" style="width:{width:.0f}%"></div></div></div>'
         )
 
-    with evo_2:
-        st.markdown(
-            '<div class="evo-card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/394.png"><br><small>Prinplup</small></div>',
-            unsafe_allow_html=True,
-        )
+    image_html = ""
+    if image_url != "-":
+        image_html = f'<img class="detail-card-image" src="{html.escape(str(image_url))}" alt="{html.escape(str(name))}">'
 
-    with evo_3:
-        st.markdown(
-            '<div class="evo-card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/395.png"><br><small>Empoleon</small></div>',
-            unsafe_allow_html=True,
-        )
+    detail_html = f'''<div class="detail-panel">
+        {image_html}
+        <div class="detail-number">#{pokemon_id:03d}</div>
+        <div class="detail-name">{html.escape(str(name))}</div>
+        <div class="detail-genus">{html.escape(str(genus))}</div>
+        <div class="pokemon-types">{type_badge(row.get("primary_type"))}{type_badge(row.get("secondary_type"))}</div>
 
-    st.markdown('</div>', unsafe_allow_html=True)
+        <div class="detail-section-title">Pokédex Entry</div>
+        <div class="description-text">{html.escape(str(description))}</div>
+
+        <div class="detail-section-title">Abilities</div>
+        <div class="ability-grid">{ability_html}</div>
+
+        <div class="detail-info-grid">
+            <div><div class="detail-small-label">Height</div><div class="detail-small-value">{html.escape(str(height))} m</div></div>
+            <div><div class="detail-small-label">Weight</div><div class="detail-small-value">{html.escape(str(weight))} kg</div></div>
+            <div><div class="detail-small-label">Base Exp</div><div class="detail-small-value">{html.escape(str(base_experience))}</div></div>
+        </div>
+
+        <div class="detail-section-title">Stats</div>
+        {stats_html}
+
+        <div class="detail-section-title">Evolution</div>
+        <div class="evolution-grid">
+            <div class="evo-card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/393.png"><br><small>Piplup</small></div>
+            <div class="evo-card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/394.png"><br><small>Prinplup</small></div>
+            <div class="evo-card"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/395.png"><br><small>Empoleon</small></div>
+        </div>
+    </div>'''
+
+    st.markdown(detail_html, unsafe_allow_html=True)
